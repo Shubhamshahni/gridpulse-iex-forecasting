@@ -1,0 +1,4 @@
+model,mae,rmse,mase,smape,mape,dir_acc,dir_coverage
+naive_yesterday,639.43,1308.04,1.0,18.94,27.65,0.0,44.64
+naive_last_week,1007.8,1838.95,1.5761,27.21,40.46,68.67,44.64
+naive_4w_median,976.31,1691.02,1.5268,25.32,38.24,71.66,44.64

@@ -1,0 +1,30 @@
+paths:
+  raw_iex_dir: "data/raw/iex_dam"
+  sample_iex_file: "data/sample/iex_sample.csv"
+  processed_iex_parquet: "data/processed/iex_dam.parquet"
+
+market:
+  timezone: "Asia/Kolkata"
+  blocks_per_day: 96
+  forecast_origin_ist: "10:00"   # DAM bidding opens; zero data after this enters features
+  gate_closure_ist: "12:00"      # Official IEX DAM bid close
+  min_price_lag_blocks: 96       # Strict leakage guard: >= 1 full day back
+  price_cap_rs_mwh: 10000.0      # Rs 10/kWh regulatory ceiling
+  cap_hit_threshold_ratio: 0.95  # >= 95% of cap counts as a cap-hit event
+
+regimes:
+  coupling_regime_live: false
+  coupling_go_live_date: null
+  coupling_verified_on: "2026-12-01"
+
+splits:
+  train_start: "2022-04-01"
+  train_end: "2024-12-31"
+  dev_start: "2025-01-01"
+  dev_end: "2026-06-30"
+  test_start: "2026-07-01"       # Locked test set: score once in Week 5
+  test_end: "2026-11-30"
+
+iex_columns:
+  revised_t_plus_2:
+    - "final_scheduled_vol_mw"   # Revised on T+2 for curtailment; never use as a model feature
