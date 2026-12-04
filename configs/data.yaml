@@ -2,6 +2,10 @@ paths:
   raw_iex_dir: "data/raw/iex_dam"
   sample_iex_file: "data/sample/iex_sample.csv"
   processed_iex_parquet: "data/processed/iex_dam.parquet"
+  raw_weather_dir: "data/raw/weather"
+  processed_weather_parquet: "data/processed/weather_15min.parquet"
+  features_parquet: "data/processed/features.parquet"
+  duckdb_path: "data/processed/gridpulse.duckdb"
 
 market:
   timezone: "Asia/Kolkata"
