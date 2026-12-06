@@ -1,0 +1,24 @@
+{
+  "test_rows": 14688,
+  "cqr_margin_applied_rs_mwh": 166.5545,
+  "naive_yesterday": {
+    "mae": 702.63,
+    "rmse": 1528.22,
+    "mase": 0.9891,
+    "smape_pct": 20.24
+  },
+  "gridpulse_lgbm": {
+    "mae": 620.15,
+    "rmse": 1236.51,
+    "mase": 0.873,
+    "smape_pct": 17.07,
+    "dir_acc_pct": 70.46
+  },
+  "mae_improvement_vs_naive_pct": 11.74,
+  "conformal_intervals": {
+    "coverage_pct": 77.03,
+    "mean_width_rs": 1676.56,
+    "winkler_score": 3381.83,
+    "raw_pinball_loss": 221.15
+  }
+}

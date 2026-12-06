@@ -1,0 +1,48 @@
+{
+  "cal_end_date": "2025-09-30",
+  "target_coverage": 0.8,
+  "weights": {
+    "lgbm": 1.0,
+    "lear": 0.0,
+    "tsfm": 0.0
+  },
+  "cqr_margin_rs_mwh": 166.5545,
+  "dev_val_metrics": {
+    "LEAR": {
+      "mae": 649.64,
+      "rmse": 1068.73,
+      "mase": 0.8669,
+      "smape_pct": 19.13,
+      "dir_acc_pct": 68.34
+    },
+    "Chronos-Bolt": {
+      "mae": 688.02,
+      "rmse": 1194.2,
+      "mase": 0.9181,
+      "smape_pct": 19.86,
+      "dir_acc_pct": 61.77
+    },
+    "LightGBM": {
+      "mae": 512.2,
+      "rmse": 967.19,
+      "mase": 0.6835,
+      "smape_pct": 16.1,
+      "dir_acc_pct": 69.28
+    },
+    "Ensemble": {
+      "mae": 512.2,
+      "rmse": 967.19,
+      "mase": 0.6835,
+      "smape_pct": 16.1,
+      "dir_acc_pct": 69.28
+    }
+  },
+  "dev_val_intervals": {
+    "raw_coverage_pct": 60.99,
+    "raw_width_rs": 1203.67,
+    "raw_winkler": 2865.47,
+    "cqr_coverage_pct": 77.36,
+    "cqr_width_rs": 1511.42,
+    "cqr_winkler": 2678.47
+  }
+}

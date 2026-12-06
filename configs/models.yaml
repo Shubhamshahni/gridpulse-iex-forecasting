@@ -76,3 +76,8 @@ tsfm:
   horizon: 96
   batch_size: 64
   device: "cpu"  
+
+ensemble_conformal:
+  cal_end_date: "2025-09-30"
+  target_coverage: 0.80
+  weight_step: 0.02  

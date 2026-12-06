@@ -42,3 +42,14 @@
   - `Chronos-Bolt (tiny)`: **754.47 Rs/MWh MAE**, `1274.79 RMSE`, `MASE = 0.9844`, `SMAPE = 20.67%`, `Directional Acc. = 62.91%`
   - **Native Probabilistic Quantiles (`q10, q50, q90`):** Raw 80% empirical coverage = `65.90%`, mean interval width = `1423.39 Rs/MWh`, mean pinball loss = `266.04` (higher baseline uncertainty coverage than uncalibrated LightGBM's `62.96%`).
 - **Verification:** `pytest` (`15 passed`) validates rolling 672-block window alignment, `[₹0, ₹10,000]` price bounds, and non-crossing quantiles via dependency-injected batch inference.
+
+### Week 5 Ensembling, Conformal Calibration & Locked Test Evaluation (Milestone M5)
+- **Out-of-Fold Calibration (`Dev-Cal`: `Jan–Sep 2025` $\rightarrow$ `Dev-Val`: `Oct 2025–Jun 2026`, `26,208` blocks each):**
+  - **Simplex L1 Ensemble Weights:** `LightGBM = 1.00`, `LEAR = 0.00`, `Chronos-Bolt = 0.00` (`Dev-Val` MAE = **512.20 Rs/MWh**, `RMSE = 967.19`, `MASE = 0.6835`, `Directional Acc. = 69.28%`).
+  - **Split-Conformalized Quantile Regression (CQR):** Learned symmetric margin of **`+166.55 Rs/MWh`** on `Dev-Cal`, lifting `Dev-Val` empirical coverage from **`60.99%` $\rightarrow$ `77.36%`** (target `80%`) and improving Winkler interval score from **`2865.47` $\rightarrow$ `2678.47`**.
+- **Intraday Regime Diagnostics (`reports/figures/m5_error_diagnostics.png`):** Solar Midday (`10:00–15:00 IST`) achieved the lowest MAE (`357.38 Rs/MWh`) with a `+228.69 Rs/MWh` structural positive bias driven by rapid 2025–2026 solar additions, while Night (`83.32%`) and Evening Peak (`81.78%`) met or exceeded the 80% coverage target.
+- **Single-Shot Locked Test Evaluation (`Jul 1 – Nov 30, 2026`, `14,688` unseen blocks):**
+  - `naive_yesterday` floor: **702.63 Rs/MWh MAE**
+  - `GridPulse LightGBM`: **620.15 Rs/MWh MAE** (**-11.7%** vs. naive), `RMSE = 1236.51`, `MASE = 0.8730`, `Directional Acc. = 70.46%`
+  - **Conformal `[q10, q90]` Intervals (`+166.55 Rs/MWh` frozen margin):** Empirical coverage = **`77.03%`**, mean interval width = **`1676.56 Rs/MWh`**, Winkler score = **`3381.83`**.
+- **Verification:** `pytest` (`17 passed`) validates simplex weight optimization, CQR interval expansion, intraday diagnostics, and end-to-end locked test evaluation.
