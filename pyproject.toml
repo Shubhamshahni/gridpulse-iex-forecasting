@@ -30,6 +30,11 @@ dev = [
     "ruff>=0.6",
 ]
 
+tsfm = [
+    "chronos-forecasting>=2.0",
+    "torch>=2.2",
+]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

@@ -20,7 +20,7 @@ def compute_dev_metrics(
     err = y_pred - y_true
     mae = float(np.mean(np.abs(err)))
     rmse = float(np.sqrt(np.mean(err**2)))
-    mase = mae / mase_denom
+    mase = mae / max(mase_denom, 1e-6)
     smape = float(
         100.0 * np.mean(2.0 * np.abs(err) / np.maximum(np.abs(y_true) + np.abs(y_pred), 1e-6))
     )

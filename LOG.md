@@ -35,3 +35,10 @@
 - **LightGBM Probabilistic Quantiles (`q10, q50, q90`):** Raw 80% empirical coverage = `62.96%`, mean interval width = `1256.40 Rs/MWh`, mean pinball loss = `182.46` (to be calibrated via Conformal Prediction in Week 5).
 - **Top Split Drivers:** `prev_day_mcv_mean`, `prev_day_bid_ratio`, `prev_day_mcp_std`, `prev_day_mcp_mean`, `doy_sin`, `day_of_week`, `days_to_next_holiday`, and `wind_south_west_ms`.
 - **Verification:** `pytest` (`14 passed`) validates `[₹0, ₹10,000]` price bounds and non-crossing quantiles (`q10 <= q50 <= q90`).
+
+### Week 4 Zero-Shot Time-Series Foundation Model Benchmark (Milestone M4)
+- **Model (`amazon/chronos-bolt-tiny`):** Zero-shot univariate sequence inference using a trailing **7-day (`672` blocks)** price context ending at Day $D$ (`23:45 IST`, cleared at `15:00 IST` on Day $D-1$ prior to the `10:00 AM IST` bidding cutoff) to forecast all **96 blocks** of Day $D+1$ (`546` Dev days = `52,416` blocks).
+- **Dev Evaluation (`Jan 2025–Jun 2026`, clipped to `[₹0, ₹10,000]/MWh`):**
+  - `Chronos-Bolt (tiny)`: **754.47 Rs/MWh MAE**, `1274.79 RMSE`, `MASE = 0.9844`, `SMAPE = 20.67%`, `Directional Acc. = 62.91%`
+  - **Native Probabilistic Quantiles (`q10, q50, q90`):** Raw 80% empirical coverage = `65.90%`, mean interval width = `1423.39 Rs/MWh`, mean pinball loss = `266.04` (higher baseline uncertainty coverage than uncalibrated LightGBM's `62.96%`).
+- **Verification:** `pytest` (`15 passed`) validates rolling 672-block window alignment, `[₹0, ₹10,000]` price bounds, and non-crossing quantiles via dependency-injected batch inference.

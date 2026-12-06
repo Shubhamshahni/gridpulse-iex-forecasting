@@ -69,3 +69,10 @@ lgbm:
   reg_lambda: 5.0
   random_state: 42
   quantiles: [0.10, 0.50, 0.90]
+
+tsfm:
+  model_id: "amazon/chronos-bolt-tiny"
+  context_length: 672
+  horizon: 96
+  batch_size: 64
+  device: "cpu"  
