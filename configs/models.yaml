@@ -1,0 +1,71 @@
+target_col: "mcp_rs_mwh"
+
+price_bounds:
+  min_rs_mwh: 0.0
+  max_rs_mwh: 10000.0
+
+feature_cols:
+  # Calendar features (18)
+  - day_of_week
+  - is_weekend
+  - month
+  - is_solar_hour
+  - block_sin
+  - block_cos
+  - dow_sin
+  - dow_cos
+  - doy_sin
+  - doy_cos
+  - is_holiday
+  - days_to_next_holiday
+  - is_festival_window
+  - season_summer
+  - season_monsoon
+  - season_post_monsoon
+  - season_winter
+  - coupling_regime
+  # Weather features (8)
+  - temp_national_c
+  - humidity_national_pct
+  - cloud_national_pct
+  - wind_south_west_ms
+  - solar_jodhpur_wm2
+  - temp_delhi_c
+  - cdh_24
+  - hdh_18
+  # Market lag & rolling features (16)
+  - mcp_lag_96
+  - mcp_lag_192
+  - mcp_lag_672
+  - mcp_lag_1344
+  - mcp_diff_1d
+  - mcp_diff_7d
+  - mcp_block_7d_mean
+  - mcp_block_7d_std
+  - mcp_block_28d_median
+  - mcp_block_28d_p90
+  - prev_day_mcp_mean
+  - prev_day_mcp_max
+  - prev_day_mcp_std
+  - prev_day_cap_share
+  - prev_day_bid_ratio
+  - prev_day_mcv_mean
+
+lear:
+  alpha: 15.0
+  max_iter: 5000
+  random_state: 42
+
+lgbm:
+  n_estimators: 700
+  learning_rate: 0.04
+  num_leaves: 63
+  subsample_for_bin: 50000
+  colsample_bytree: 0.8
+  subsample: 0.8
+  subsample_freq: 1
+  min_child_samples: 40
+  reg_alpha: 1.0
+  reg_lambda: 5.0
+  random_state: 42
+  quantiles: [0.10, 0.50, 0.90]

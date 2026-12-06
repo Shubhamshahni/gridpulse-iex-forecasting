@@ -21,3 +21,5 @@ mlruns/
 Thumbs.db
 .virtual_documents/
 .vscode/
+
+reports/predictions/

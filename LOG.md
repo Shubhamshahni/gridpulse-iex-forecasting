@@ -26,3 +26,12 @@
   - **Forecast-Vintage Weather (8):** Load-weighted national temperature, humidity, and cloud cover across Delhi, Mumbai, Chennai, and Kolkata; South-West coastal wind speed; Jodhpur utility-solar irradiance; `cdh_24`; and `hdh_18`.
   - **Market Lags & Regimes (16):** Same-block lags (`96`, `192`, `672`, `1344`), 1-day/7-day momentum diffs, 7-day & 28-day block rolling stats, and prior-day auction summaries (`prev_day_cap_share`, `prev_day_bid_ratio`, `prev_day_mcv_mean`), excluding $T+2$ `final_scheduled_volume_mw`.
 - **Verification:** `pytest` (`13 passed`) enforces future-price perturbation invariance and blocks any feature timestamped after the **10:00 AM IST** Day-$D$ bidding cutoff.
+
+### Week 3 Classical & Tabular ML Benchmarks (Milestone M3)
+- **Dev Evaluation (`Jan 2025–Jun 2026`, `52,416` blocks, clipped to `[₹0, ₹10,000]/MWh`):**
+  - `naive_yesterday` (Week 1 floor): **639.43 Rs/MWh MAE** (`MASE = 1.0000`)
+  - `LEAR` (`StandardScaler + Lasso`, `alpha=15.0`, `24/42` active features): **672.06 Rs/MWh MAE**, `1100.06 RMSE`, `MASE = 0.8968`, `SMAPE = 18.90%`, `Directional Acc. = 69.61%`
+  - `LightGBM Point (L1)` (`700` trees, `num_leaves=63`): **523.93 Rs/MWh MAE** (**-18.1%** vs. naive), `975.96 RMSE`, `MASE = 0.6992`, `SMAPE = 15.85%`, `Directional Acc. = 70.95%`
+- **LightGBM Probabilistic Quantiles (`q10, q50, q90`):** Raw 80% empirical coverage = `62.96%`, mean interval width = `1256.40 Rs/MWh`, mean pinball loss = `182.46` (to be calibrated via Conformal Prediction in Week 5).
+- **Top Split Drivers:** `prev_day_mcv_mean`, `prev_day_bid_ratio`, `prev_day_mcp_std`, `prev_day_mcp_mean`, `doy_sin`, `day_of_week`, `days_to_next_holiday`, and `wind_south_west_ms`.
+- **Verification:** `pytest` (`14 passed`) validates `[₹0, ₹10,000]` price bounds and non-crossing quantiles (`q10 <= q50 <= q90`).
