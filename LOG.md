@@ -62,3 +62,8 @@
   - `GridPulse Risk-Aware CQR`: **₹81,45,668.67** net savings (**`94.8%` Oracle capture**, **`₹5,710.16/MWh` net spread**, `+2.1%` over naive while reducing battery throughput by `97.5 MWh`)
   - `Perfect-Foresight Oracle`: **₹85,94,847.42** net savings (`100.0%`)
 - **Verification:** `pytest` (`19 passed`) and `ruff check .` (`All checks passed!`) validate physical BESS bounds, terminal SoC neutrality, non-simultaneous charge/discharge, risk filtering, and end-to-end backtest artifact generation (`reports/agent_backtest_summary.json`, `reports/figures/m6_dispatch_backtest.png`).
+
+### Week 7 Production Model Registry, FastAPI Service & Containerization (Milestone M7)
+- **Model Serialization (`src/gridpulse/models/registry.py`):** Serialized LightGBM point (`L1`) and quantile (`q10, q50, q90`) boosters trained on `147,648` pre-test blocks alongside the frozen `+166.55 Rs/MWh` CQR margin into `artifacts/gridpulse_bundle.joblib` (`v1.0.0`).
+- **REST Inference & Optimization Service (`src/gridpulse/api/app.py`):** Built typed FastAPI endpoints (`/healthz`, `/readyz`, `/predict/day-ahead`, `/optimize/schedule`) with Pydantic v2 validation, CERC `[₹0, ₹10,000]/MWh` price clipping, and live HiGHS LP BESS dispatch scheduling.
+- **Containerization & Verification:** Added multi-stage slim `Dockerfile` (`python:3.12-slim` + `libgomp1`) and `tests/test_api.py`; `ruff check .` (`All checks passed!`) and `pytest` (`20 passed`).
