@@ -1,6 +1,12 @@
 import json
+import sys
 from datetime import date, timedelta
 from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parents[1]
+SRC_DIR = ROOT_DIR / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
 import holidays
 import numpy as np
@@ -9,7 +15,10 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from gridpulse.agent.optimizer import evaluate_realized_pnl, solve_daily_bess_schedule
+from gridpulse.agent.optimizer import (
+    evaluate_realized_pnl,
+    solve_daily_bess_schedule,
+)
 from gridpulse.evaluation.final_eval import assign_intraday_regime
 from gridpulse.models.registry import load_bundle, predict_96_blocks
 

@@ -41,6 +41,9 @@ tsfm = [
     "torch>=2.2",
 ]
 
+[tool.poetry]
+packages = [{ include = "gridpulse", from = "src" }]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
