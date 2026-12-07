@@ -59,3 +59,12 @@ python -m gridpulse.models.lgbm
 python -m gridpulse.models.calibrate
 python -m gridpulse.evaluation.final_eval
 python -m gridpulse.agent.optimizer
+
+---
+
+## Production Service, Drift Telemetry & Interactive Dashboard (M7–M8)
+
+### 1. Export Model Bundle & Launch FastAPI Service
+```bash
+python -m gridpulse.models.registry
+uvicorn gridpulse.api.app:app --host 0.0.0.0 --port 8000

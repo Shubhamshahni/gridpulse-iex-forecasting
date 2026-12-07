@@ -1,3 +1,4 @@
+import json
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -142,6 +143,16 @@ def create_app(
             "cqr_margin_rs_mwh": bundle["cqr_margin_rs_mwh"],
             "n_features": len(bundle["feature_cols"]),
         }
+        
+    @api.get("/monitoring/drift")
+    def monitoring_drift() -> dict[str, Any]:
+        drift_path = Path(os.getenv("GRIDPULSE_DRIFT_REPORT_PATH", "reports/drift_report.json"))
+        if not drift_path.exists():
+            raise HTTPException(
+                status_code=404,
+                detail="Drift telemetry report not found. Run python -m gridpulse.monitoring.drift",
+            )
+        return json.loads(drift_path.read_text(encoding="utf-8"))    
 
     @api.post("/predict/day-ahead", response_model=DayAheadPredictResponse)
     def predict_day_ahead(req: DayAheadPredictRequest) -> DayAheadPredictResponse:

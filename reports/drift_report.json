@@ -1,0 +1,25 @@
+{
+  "status": "HEALTHY",
+  "window_days": 14,
+  "evaluated_through_date": "2026-11-30",
+  "total_monitored_days": 153,
+  "thresholds": {
+    "min_coverage_pct": 72.0,
+    "max_mae_rs_mwh": 750.0
+  },
+  "latest_window_metrics": {
+    "rolling_coverage_pct": 80.58,
+    "rolling_mae_rs_mwh": 437.48,
+    "rolling_solar_midday_bias_rs_mwh": 85.95
+  },
+  "full_window_averages": {
+    "mean_coverage_pct": 77.03,
+    "mean_mae_rs_mwh": 620.15,
+    "mean_solar_midday_bias_rs_mwh": 246.94
+  },
+  "calibration": {
+    "frozen_cqr_margin_rs_mwh": 166.55,
+    "recommended_cqr_margin_rs_mwh": 156.59,
+    "recalibration_required": false
+  }
+}
