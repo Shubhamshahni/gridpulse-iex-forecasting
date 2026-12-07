@@ -56,23 +56,77 @@ def main() -> None:
 
     # Sidebar controls
     st.sidebar.header("1. Delivery Date & Bidding Gate")
-    selected_date = st.sidebar.selectbox(
-        "Target Delivery Date (Day D+1)",
-        options=date_options,
-        index=min(106, len(date_options) - 1),
+    mode = st.sidebar.radio(
+        "Input Mode",
+        options=["Backtest Archive (2022–Nov 2026)", "Live Pre-10:00 AM IST Upload"],
     )
 
+    if mode == "Backtest Archive (2022–Nov 2026)":
+        selected_date = st.sidebar.selectbox(
+            "Target Delivery Date (Day D+1)",
+            options=date_options,
+            index=len(date_options) - 1,
+        )
+        day_df = feat_df[feat_df["_date_str"] == selected_date].copy()
+    else:
+        picked_date = st.sidebar.date_input("Target Delivery Date (Day D+1)")
+        selected_date = picked_date.strftime("%Y-%m-%d")
+
+        template_cols = ["block_id", "timestamp_ist", *bundle["feature_cols"]]
+        sample_csv = (
+            feat_df.tail(96)[template_cols]
+            .assign(
+                timestamp_ist=pd.date_range(
+                    f"{selected_date} 00:00", periods=96, freq="15min", tz="Asia/Kolkata"
+                ).astype(str)
+            )
+            .to_csv(index=False)
+            .encode("utf-8")
+        )
+        st.sidebar.download_button(
+            label="Download Sample 96-Block Template CSV",
+            data=sample_csv,
+            file_name=f"gridpulse_features_template_{selected_date}.csv",
+            mime="text/csv",
+        )
+        uploaded = st.sidebar.file_uploader(
+            "Upload 96-Block Feature File (CSV or JSON)", type=["csv", "json"]
+        )
+        if uploaded is None:
+            st.info(
+                f"Upload a 96-block pre-10:00 AM IST feature CSV/JSON for **{selected_date}** "
+                "(or download the sample template from the sidebar to test live inference)."
+            )
+            return
+        day_df = (
+            pd.read_csv(uploaded)
+            if uploaded.name.lower().endswith(".csv")
+            else pd.DataFrame(json.loads(uploaded.getvalue().decode("utf-8")))
+        )
+
     st.sidebar.header("2. Industrial BESS Parameters")
-    cap_mwh = st.sidebar.slider("Battery Capacity (MWh)", min_value=2.0, max_value=50.0, value=10.0, step=1.0)
-    max_mw = st.sidebar.slider("Max Charge/Discharge Power (MW)", min_value=0.5, max_value=15.0, value=2.5, step=0.5)
-    eta_rt = st.sidebar.slider("Round-Trip Efficiency (%)", min_value=75, max_value=96, value=88, step=1) / 100.0
-    deg_cost = st.sidebar.number_input("Degradation Cost (Rs/MWh)", min_value=0.0, max_value=1500.0, value=350.0, step=25.0)
+    cap_mwh = st.sidebar.slider(
+        "Battery Capacity (MWh)", min_value=2.0, max_value=50.0, value=10.0, step=1.0
+    )
+    max_mw = st.sidebar.slider(
+        "Max Charge/Discharge Power (MW)", min_value=0.5, max_value=15.0, value=2.5, step=0.5
+    )
+    eta_rt = (
+        st.sidebar.slider("Round-Trip Efficiency (%)", min_value=75, max_value=96, value=88, step=1)
+        / 100.0
+    )
+    deg_cost = st.sidebar.number_input(
+        "Degradation Cost (Rs/MWh)", min_value=0.0, max_value=1500.0, value=350.0, step=25.0
+    )
     risk_lambda = st.sidebar.slider(
         "CQR Risk Aversion (lambda)", min_value=0.0, max_value=1.0, value=0.25, step=0.05
     )
 
-    day_df = feat_df[feat_df["_date_str"] == selected_date].copy()
-    preds = predict_96_blocks(bundle, day_df)
+    try:
+        preds = predict_96_blocks(bundle, day_df)
+    except ValueError as exc:
+        st.error(f"Invalid 96-block payload: {exc}")
+        return
 
     bess_cfg = {
         "capacity_mwh": cap_mwh,
@@ -134,13 +188,13 @@ def main() -> None:
         f"+₹{bundle['cqr_margin_rs_mwh']:.2f} / MWh",
     )
 
-    # Interactive 2-panel Plotly chart
+    # Interactive 2-panel Plotly chart with clean top margin above subplot title
     hours = preds["block_id"] * 0.25
     fig = make_subplots(
         rows=2,
         cols=1,
         shared_xaxes=True,
-        vertical_spacing=0.10,
+        vertical_spacing=0.12,
         subplot_titles=(
             f"15-Minute IEX DAM Price Forecast & 80% Conformal Interval ({selected_date})",
             "Optimal Risk-Aware BESS Dispatch (MW) & State of Charge (MWh)",
@@ -238,12 +292,21 @@ def main() -> None:
     fig.update_yaxes(title_text="Power (MW)", row=2, col=1, secondary_y=False)
     fig.update_yaxes(title_text="SoC (MWh)", row=2, col=1, secondary_y=True)
     fig.update_xaxes(title_text="Hour of Day (IST)", row=2, col=1)
-    fig.update_layout(height=620, hovermode="x unified", legend={"orientation": "h", "y": 1.08})
+    fig.update_layout(
+        height=640,
+        hovermode="x unified",
+        margin={"t": 95, "b": 40, "l": 55, "r": 55},
+        legend={"orientation": "h", "y": 1.13, "yanchor": "bottom", "x": 0.0},
+    )
     st.plotly_chart(fig, use_container_width=True)
 
     # Exportable pre-10:00 AM IST bid sheet + Telemetry tabs
     tab_sched, tab_drift, tab_bench = st.tabs(
-        ["📋 96-Block IEX DAM Bid Schedule", "📡 Conformal Drift Telemetry", "🏆 Locked Test Benchmarks"]
+        [
+            "📋 96-Block IEX DAM Bid Schedule",
+            "📡 Conformal Drift Telemetry",
+            "🏆 Locked Test Benchmarks",
+        ]
     )
 
     with tab_sched:
