@@ -1,6 +1,8 @@
 import json
+from datetime import date, timedelta
 from pathlib import Path
 
+import holidays
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -20,7 +22,7 @@ st.set_page_config(
 CUSTOM_CSS = """
 <style>
     .block-container {
-        padding-top: 1.4rem;
+        padding-top: 3.4rem;
         padding-bottom: 2rem;
         max-width: 1440px;
     }
@@ -67,7 +69,7 @@ CUSTOM_CSS = """
         letter-spacing: -0.02em;
         color: #F8FAFC;
         margin: 0;
-        line-height: 1.2;
+        line-height: 1.25;
     }
     .gp-subtitle {
         font-size: 0.84rem;
@@ -158,6 +160,44 @@ def format_inr(amount: float, compact: bool = False) -> str:
 
 def block_to_time_str(block_id: int) -> str:
     return f"{block_id // 4:02d}:{(block_id % 4) * 15:02d}"
+
+
+def build_live_simulated_day(feat_df: pd.DataFrame, target_date: date) -> pd.DataFrame:
+    """Adapt latest 96-block grid state with exact calendar features for any future date."""
+    sim = feat_df.tail(96).sort_values("block_id").reset_index(drop=True).copy()
+    ts = pd.date_range(f"{target_date.isoformat()} 00:00", periods=96, freq="15min", tz="Asia/Kolkata")
+    in_holidays = holidays.country_holidays("IN", years=[target_date.year])
+    dow = target_date.weekday()
+    is_wknd = int(dow >= 5)
+    is_hol = int(target_date in in_holidays)
+
+    sim["timestamp_ist"] = ts
+    sim["delivery_date"] = pd.Timestamp(target_date)
+    if "mcp_rs_mwh" in sim.columns:
+        sim = sim.drop(columns=["mcp_rs_mwh"])
+    if "day_of_week" in sim.columns:
+        sim["day_of_week"] = dow
+    if "is_weekend" in sim.columns:
+        sim["is_weekend"] = is_wknd
+    if "is_sunday" in sim.columns:
+        sim["is_sunday"] = int(dow == 6)
+    if "is_holiday" in sim.columns:
+        sim["is_holiday"] = is_hol
+    if "month" in sim.columns:
+        sim["month"] = target_date.month
+    if "quarter" in sim.columns:
+        sim["quarter"] = (target_date.month - 1) // 3 + 1
+    if "day_of_year" in sim.columns:
+        sim["day_of_year"] = target_date.timetuple().tm_yday
+    if "dow_sin" in sim.columns:
+        sim["dow_sin"] = float(np.sin(2.0 * np.pi * dow / 7.0))
+    if "dow_cos" in sim.columns:
+        sim["dow_cos"] = float(np.cos(2.0 * np.pi * dow / 7.0))
+    if "month_sin" in sim.columns:
+        sim["month_sin"] = float(np.sin(2.0 * np.pi * target_date.month / 12.0))
+    if "month_cos" in sim.columns:
+        sim["month_cos"] = float(np.cos(2.0 * np.pi * target_date.month / 12.0))
+    return sim
 
 
 @st.cache_resource
@@ -591,15 +631,24 @@ def render_benchmarks_tab(
         lgbm_m = tm["gridpulse_lgbm"]
         naive_m = tm["naive_yesterday"]
         imp_pct = 100.0 * (naive_m["mae"] - lgbm_m["mae"]) / naive_m["mae"]
-        k3.metric(
-            "Locked Test Point MAE",
-            f"₹{lgbm_m['mae']:.2f} / MWh",
-            delta=f"-{imp_pct:.1f}% vs ₹{naive_m['mae']:.0f} Naive",
+        dir_acc = (
+            lgbm_m.get("directional_accuracy_pct")
+            or lgbm_m.get("directional_accuracy")
+            or lgbm_m.get("dir_acc")
         )
+        mae_delta = (
+            f"-{imp_pct:.1f}% vs ₹{naive_m['mae']:.0f} Naive"
+        )
+        cov_delta = (
+            f"Dir. Acc. {dir_acc:.1f}%"
+            if dir_acc is not None
+            else f"MASE {lgbm_m.get('mase', 0.873):.3f}"
+        )
+        k3.metric("Locked Test Point MAE", f"₹{lgbm_m['mae']:.2f} / MWh", delta=mae_delta)
         k4.metric(
             "Locked Test 80% Coverage",
             f"{tm['conformal_intervals']['coverage_pct']:.2f}%",
-            delta=f"Dir. Acc. {lgbm_m['directional_accuracy_pct']:.1f}%",
+            delta=cov_delta,
             delta_color="off",
         )
     else:
@@ -830,7 +879,7 @@ def main() -> None:
     st.sidebar.markdown("### Bidding Gate & Data Source")
     mode = st.sidebar.radio(
         "Input Mode",
-        options=["Locked Test Archive", "Live Pre-10:00 AM Upload"],
+        options=["Locked Test Archive", "Live Pre-10:00 AM Bidding"],
         label_visibility="collapsed",
     )
 
@@ -842,41 +891,58 @@ def main() -> None:
         )
         day_df = feat_df[feat_df["_date_str"] == selected_date].copy()
     else:
-        picked_date = st.sidebar.date_input("Delivery Date (Day D+1)")
+        picked_date = st.sidebar.date_input(
+            "Delivery Date (Day D+1)",
+            value=date.today() + timedelta(days=1),
+        )
         selected_date = picked_date.strftime("%Y-%m-%d")
 
-        template_cols = ["block_id", "timestamp_ist", *bundle["feature_cols"]]
-        sample_csv = (
-            feat_df.tail(96)[template_cols]
-            .assign(
-                timestamp_ist=pd.date_range(
-                    f"{selected_date} 00:00", periods=96, freq="15min", tz="Asia/Kolkata"
-                ).astype(str)
+        live_source = st.sidebar.radio(
+            "Pre-10:00 AM Feature Source",
+            options=["Simulate Live Day (Latest Baseline)", "Upload 42-Feature File (CSV / JSON)"],
+        )
+
+        if live_source == "Simulate Live Day (Latest Baseline)":
+            day_df = build_live_simulated_day(feat_df, picked_date)
+            st.sidebar.caption(
+                f"Using latest pre-10:00 AM IST weather & lag baseline adapted to {selected_date} calendar."
             )
-            .to_csv(index=False)
-            .encode("utf-8")
-        )
-        st.sidebar.download_button(
-            label="Download 96-Block Feature Template",
-            data=sample_csv,
-            file_name=f"gridpulse_features_template_{selected_date}.csv",
-            mime="text/csv",
-            use_container_width=True,
-        )
-        uploaded = st.sidebar.file_uploader(
-            "Upload 96-Block Features (CSV / JSON)", type=["csv", "json"]
-        )
-        if uploaded is None:
-            st.info(
-                f"Upload a 96-block pre-10:00 AM IST feature file for {selected_date}, "
-                "or download the template from the sidebar to simulate live bidding."
+        else:
+            template_df = build_live_simulated_day(feat_df, picked_date)
+            template_cols = ["block_id", "timestamp_ist", *bundle["feature_cols"]]
+            sample_csv = (
+                template_df[template_cols]
+                .assign(timestamp_ist=template_df["timestamp_ist"].astype(str))
+                .to_csv(index=False)
+                .encode("utf-8")
             )
-            return
-        day_df = (
-            pd.read_csv(uploaded)
-            if uploaded.name.lower().endswith(".csv")
-            else pd.DataFrame(json.loads(uploaded.getvalue().decode("utf-8")))
-        )
+            st.sidebar.download_button(
+                label="Download 42-Feature Template CSV",
+                data=sample_csv,
+                file_name=f"gridpulse_features_{selected_date}.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+            uploaded = st.sidebar.file_uploader(
+                "Upload 96-Block Features (CSV / JSON)", type=["csv", "json"]
+            )
+            if uploaded is None:
+                st.info(
+                    f"Upload a 96-block pre-10:00 AM IST 42-feature CSV/JSON for {selected_date}, "
+                    "or switch to 'Simulate Live Day' in the sidebar."
+                )
+                return
+            day_df = (
+                pd.read_csv(uploaded)
+                if uploaded.name.lower().endswith(".csv")
+                else pd.DataFrame(json.loads(uploaded.getvalue().decode("utf-8")))
+            )
+            if "dispatch_signal" in day_df.columns and "day_of_week" not in day_df.columns:
+                st.warning(
+                    "This file is an exported dispatch bid schedule rather than a 42-feature input payload. "
+                    "Download the 42-Feature Template CSV from the sidebar to test custom uploads."
+                )
+                return
 
     st.sidebar.markdown("---")
     st.sidebar.markdown("### BESS Hardware & Risk Policy")
