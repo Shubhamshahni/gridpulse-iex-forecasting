@@ -1,0 +1,13 @@
+bess:
+  capacity_mwh: 10.0
+  max_power_mw: 2.5
+  round_trip_efficiency: 0.88
+  soc_min_frac: 0.10
+  soc_max_frac: 0.90
+  soc_init_frac: 0.50
+  degradation_rs_mwh: 350.0
+  block_hours: 0.25
+
+agent:
+  risk_aversion_lambda: 0.25
+  min_signal_power_mw: 0.10

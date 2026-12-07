@@ -1,0 +1,49 @@
+{
+  "test_days": 153,
+  "bess_config": {
+    "capacity_mwh": 10.0,
+    "max_power_mw": 2.5,
+    "round_trip_efficiency": 0.88,
+    "soc_min_frac": 0.1,
+    "soc_max_frac": 0.9,
+    "soc_init_frac": 0.5,
+    "degradation_rs_mwh": 350.0,
+    "block_hours": 0.25
+  },
+  "risk_aversion_lambda": 0.25,
+  "gain_vs_naive_pct": 2.08,
+  "strategies": {
+    "naive_yesterday": {
+      "net_savings_rs": 7979855.67,
+      "gross_arbitrage_rs": 9124514.56,
+      "degradation_cost_rs": 1144658.89,
+      "discharged_mwh": 1530.85,
+      "net_spread_rs_per_mwh": 5212.69,
+      "oracle_capture_pct": 92.84
+    },
+    "lgbm_point_only": {
+      "net_savings_rs": 8123363.14,
+      "gross_arbitrage_rs": 9262894.86,
+      "degradation_cost_rs": 1139531.72,
+      "discharged_mwh": 1523.99,
+      "net_spread_rs_per_mwh": 5330.31,
+      "oracle_capture_pct": 94.51
+    },
+    "gridpulse_cqr_risk_aware": {
+      "net_savings_rs": 8145668.67,
+      "gross_arbitrage_rs": 9212318.67,
+      "degradation_cost_rs": 1066650.0,
+      "discharged_mwh": 1426.52,
+      "net_spread_rs_per_mwh": 5710.16,
+      "oracle_capture_pct": 94.77
+    },
+    "oracle_perfect_foresight": {
+      "net_savings_rs": 8594847.42,
+      "gross_arbitrage_rs": 9744646.93,
+      "degradation_cost_rs": 1149799.51,
+      "discharged_mwh": 1537.73,
+      "net_spread_rs_per_mwh": 5589.32,
+      "oracle_capture_pct": 100.0
+    }
+  }
+}

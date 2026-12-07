@@ -53,3 +53,12 @@
   - `GridPulse LightGBM`: **620.15 Rs/MWh MAE** (**-11.7%** vs. naive), `RMSE = 1236.51`, `MASE = 0.8730`, `Directional Acc. = 70.46%`
   - **Conformal `[q10, q90]` Intervals (`+166.55 Rs/MWh` frozen margin):** Empirical coverage = **`77.03%`**, mean interval width = **`1676.56 Rs/MWh`**, Winkler score = **`3381.83`**.
 - **Verification:** `pytest` (`17 passed`) validates simplex weight optimization, CQR interval expansion, intraday diagnostics, and end-to-end locked test evaluation.
+
+### Week 6 Risk-Aware Procurement & BESS Arbitrage Agent (Milestone M6 — Complete)
+- **LP Dispatch Formulation (`src/gridpulse/agent/optimizer.py`):** 96-block energy-neutral HiGHS Linear Program for a `10 MWh / 2.5 MW` industrial BESS (`88%` round-trip efficiency, `₹350/MWh` degradation) incorporating Conformal `[cqr_q10, cqr_q90]` asymmetric upside/downside risk penalties (`lambda = 0.25`).
+- **Locked Test Financial Backtest (`153` days, `Jul 1 – Nov 30, 2026`):**
+  - `Naive Yesterday Dispatch`: **₹79,79,855.67** net savings (`92.8%` Oracle capture, `₹5,212.69/MWh` net spread)
+  - `LightGBM Point-Only`: **₹81,23,363.14** net savings (`94.5%` Oracle capture, `₹5,330.31/MWh` net spread)
+  - `GridPulse Risk-Aware CQR`: **₹81,45,668.67** net savings (**`94.8%` Oracle capture**, **`₹5,710.16/MWh` net spread**, `+2.1%` over naive while reducing battery throughput by `97.5 MWh`)
+  - `Perfect-Foresight Oracle`: **₹85,94,847.42** net savings (`100.0%`)
+- **Verification:** `pytest` (`19 passed`) and `ruff check .` (`All checks passed!`) validate physical BESS bounds, terminal SoC neutrality, non-simultaneous charge/discharge, risk filtering, and end-to-end backtest artifact generation (`reports/agent_backtest_summary.json`, `reports/figures/m6_dispatch_backtest.png`).
