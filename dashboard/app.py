@@ -831,8 +831,15 @@ def render_benchmarks_tab(
 def main() -> None:
     st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
 
+    # bundle_path = Path("artifacts/gridpulse_bundle.joblib")
+    # features_path = Path("data/processed/features.parquet")
     bundle_path = Path("artifacts/gridpulse_bundle.joblib")
+    if not bundle_path.exists():
+        bundle_path = Path("deploy/gridpulse_bundle.joblib")
+
     features_path = Path("data/processed/features.parquet")
+    if not features_path.exists():
+        features_path = Path("deploy/features_deploy.parquet")
     drift_path = Path("reports/drift_report.json")
     backtest_path = Path("reports/agent_backtest_summary.json")
     test_metrics_path = Path("reports/final_test_metrics.json")
